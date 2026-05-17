@@ -2869,12 +2869,17 @@
     // Objeto de controle local do banco de dados (mescla localStorage ou dados estáticos)
     let localDB = {};
     let activeUser = null;
+    // URL padrão da API — qualquer usuário novo já conecta ao Google Sheets automaticamente
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbxysNuXuFbWCMzRdU6FtdbfNq1YHwSLJDarjz2dYVIOwMczUKtPB3ISW5cVCD2lkT86Bg/exec";
     let configApiUrl = "";
     
     // Inicialização do Banco de Dados
     function initDatabase() {
-      // 1. Carregar chave da API do localStorage
-      configApiUrl = localStorage.getItem("ambulancia_api_url") || "";
+      // 1. Carregar chave da API — usa localStorage do usuário ou a URL padrão embutida
+      configApiUrl = localStorage.getItem("ambulancia_api_url") || DEFAULT_API_URL;
+      if (!localStorage.getItem("ambulancia_api_url") && DEFAULT_API_URL) {
+        localStorage.setItem("ambulancia_api_url", DEFAULT_API_URL);
+      }
       document.getElementById("config-api-url").value = configApiUrl;
       
       // 2. Se tiver API salva no navegador, tenta conectar e definir status
