@@ -2281,6 +2281,37 @@
             </div>
           </div>
 
+          <!-- Bloco Gerenciamento de Listas -->
+          <div class="config-card" style="grid-column: 1 / -1;">
+            <h3 style="font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+              <i data-lucide="list-plus"></i> Gerenciar Listas do Sistema
+            </h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+              Cadastre destinos, tipos de tratamento e localidades de embarque. Essas listas aparecem automaticamente nos formulários de pacientes e viagens.
+            </p>
+
+            <!-- Abas de categoria -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 8px;">
+              <button id="ctab-btn-Destino" onclick="setConfigTab('Destino')" style="padding:6px 14px; border-radius:var(--radius-full); font-size:13px; font-weight:600; border: 2px solid var(--accent-primary); background: var(--accent-primary); color:#fff; cursor:pointer;">Destinos</button>
+              <button id="ctab-btn-TipoTratamento" onclick="setConfigTab('TipoTratamento')" style="padding:6px 14px; border-radius:var(--radius-full); font-size:13px; font-weight:600; border: 2px solid var(--border-color); background: transparent; color: var(--text-secondary); cursor:pointer;">Tratamentos</button>
+              <button id="ctab-btn-Localidade" onclick="setConfigTab('Localidade')" style="padding:6px 14px; border-radius:var(--radius-full); font-size:13px; font-weight:600; border: 2px solid var(--border-color); background: transparent; color: var(--text-secondary); cursor:pointer;">Localidades de Embarque</button>
+              <button id="ctab-btn-Oficina" onclick="setConfigTab('Oficina')" style="padding:6px 14px; border-radius:var(--radius-full); font-size:13px; font-weight:600; border: 2px solid var(--border-color); background: transparent; color: var(--text-secondary); cursor:pointer;">Oficinas</button>
+            </div>
+
+            <!-- Adicionar item -->
+            <div style="display: flex; gap: 8px; margin-bottom: 16px; align-items: center;">
+              <input type="text" id="config-novo-item" class="form-input" style="flex:1; max-width: 400px;" placeholder="Digite o nome para adicionar...">
+              <button class="btn btn-primary" style="padding: 8px 16px;" onclick="addConfigItem()">
+                <i data-lucide="plus"></i> Adicionar
+              </button>
+            </div>
+
+            <!-- Lista de itens da categoria atual -->
+            <div id="config-items-list" style="display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px;"></div>
+
+            <p id="config-items-empty" style="font-size: 13px; color: var(--text-muted); display:none;">Nenhum item cadastrado nesta categoria.</p>
+          </div>
+
           <!-- Bloco Guia de Instalação Detalhado -->
           <div class="config-card">
             <h3 style="font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--success); display: flex; align-items: center; gap: 8px;">
@@ -2491,17 +2522,13 @@
 
             <div class="form-group">
               <label for="p-tratamento">Tipo de Tratamento</label>
-              <select id="p-tratamento" class="form-select" required>
-                <option value="Hemodiálise SEG-QUA-SEX">Hemodiálise SEG-QUA-SEX</option>
-                <option value="Hemodiálise TER-QUI-SAB">Hemodiálise TER-QUI-SAB</option>
-                <option value="AME">AME</option>
-                <option value="Quimioterapia">Quimioterapia</option>
-                <option value="Radioterapia">Radioterapia</option>
-                <option value="Consulta">Consulta</option>
-                <option value="Fisioterapia">Fisioterapia</option>
-                <option value="CTO">CTO</option>
-                <option value="Outro">Outro</option>
+              <select id="p-tratamento" class="form-select" required onchange="toggleOutroTratamento()">
+                <!-- Populado dinamicamente por refreshPacienteSelects() -->
               </select>
+            </div>
+            <div class="form-group" id="p-tratamento-outro-group" style="display:none;">
+              <label for="p-tratamento-outro">Especificar tratamento / localidade</label>
+              <input type="text" id="p-tratamento-outro" class="form-input" placeholder="ex: Ortopedia em Araçatuba, Neurologia...">
             </div>
             
             <div class="form-group">
@@ -2583,6 +2610,11 @@
             <div class="form-group">
               <label for="f-placa">Placa do Carro</label>
               <input type="text" id="f-placa" class="form-input" required placeholder="ex: BRQ1D52">
+            </div>
+
+            <div class="form-group">
+              <label for="f-capacidade">Capacidade (nº de lugares)</label>
+              <input type="number" id="f-capacidade" class="form-input" min="1" max="50" required placeholder="ex: 6">
             </div>
 
             <div class="form-group">
@@ -2823,13 +2855,13 @@
         { "ID": 8, "Nome Completo": "MARIA IVANILDA DOS SANTOS", "Status": "Ativo", "Telefone 1": "18 99126-8733", "Telefone 2": "", "Endereço": "PAS Cidade Jardim", "Bairro": "Cidade Jardim", "Cidade": "Penápolis", "Tratamento": "AME", "Necessidade Especial": "", "Vaga": "Normal", "Observações": "" }
       ],
       Frota: [
-        { "ID": "267", "Modelo": "SPIN", "Placa": "BRQ1D52", "Descrição": "Chevrolet Spin 1.8", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 125000, "Próx. Revisão (KM)": 130000, "Observações": "" },
-        { "ID": "265", "Modelo": "VAN", "Placa": "GHO8E71", "Descrição": "VW Kombi 1.4", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 180000, "Próx. Revisão (KM)": 185000, "Observações": "" },
-        { "ID": "261", "Modelo": "MICRO", "Placa": "GAU3J87", "Descrição": "Iveco Daily Coletivo", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 95000, "Próx. Revisão (KM)": 100000, "Observações": "" },
-        { "ID": "269", "Modelo": "CRONOS", "Placa": "GIV2I61", "Descrição": "Fiat Cronos Sedan", "Status": "Reserva", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 78000, "Próx. Revisão (KM)": 80000, "Observações": "" },
-        { "ID": "310", "Modelo": "VAN C", "Placa": "STG6D80", "Descrição": "VW Crafter Acessível", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 150000, "Próx. Revisão (KM)": 160000, "Observações": "Acessível p/ cadeirantes" },
-        { "ID": "240", "Modelo": "AMB", "Placa": "EMF7930", "Descrição": "Renault Master Ambulância", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 210000, "Próx. Revisão (KM)": 220000, "Observações": "" },
-        { "ID": "228", "Modelo": "VAN", "Placa": "GHX2299", "Descrição": "VW Kombi Passageiros", "Status": "Manutenção", "Local": "JVD", "Última Movimentação": "2026-01-06", "Oficina Atual": "JVD", "KM Atual": 195000, "Próx. Revisão (KM)": 200000, "Observações": "Bomba/Bico Injetor" }
+        { "ID": "267", "Modelo": "SPIN", "Placa": "BRQ1D52", "Capacidade": 6, "Descrição": "Chevrolet Spin 1.8", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 125000, "Próx. Revisão (KM)": 130000, "Observações": "" },
+        { "ID": "265", "Modelo": "VAN", "Placa": "GHO8E71", "Capacidade": 8, "Descrição": "VW Kombi 1.4", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 180000, "Próx. Revisão (KM)": 185000, "Observações": "" },
+        { "ID": "261", "Modelo": "MICRO", "Placa": "GAU3J87", "Capacidade": 20, "Descrição": "Iveco Daily Coletivo", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 95000, "Próx. Revisão (KM)": 100000, "Observações": "" },
+        { "ID": "269", "Modelo": "CRONOS", "Placa": "GIV2I61", "Capacidade": 4, "Descrição": "Fiat Cronos Sedan", "Status": "Reserva", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 78000, "Próx. Revisão (KM)": 80000, "Observações": "" },
+        { "ID": "310", "Modelo": "VAN C", "Placa": "STG6D80", "Capacidade": 8, "Descrição": "VW Crafter Acessível", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 150000, "Próx. Revisão (KM)": 160000, "Observações": "Acessível p/ cadeirantes" },
+        { "ID": "240", "Modelo": "AMB", "Placa": "EMF7930", "Capacidade": 2, "Descrição": "Renault Master Ambulância", "Status": "Disponível", "Local": "Garagem", "Última Movimentação": "2026-05-16", "Oficina Atual": "", "KM Atual": 210000, "Próx. Revisão (KM)": 220000, "Observações": "" },
+        { "ID": "228", "Modelo": "VAN", "Placa": "GHX2299", "Capacidade": 8, "Descrição": "VW Kombi Passageiros", "Status": "Manutenção", "Local": "JVD", "Última Movimentação": "2026-01-06", "Oficina Atual": "JVD", "KM Atual": 195000, "Próx. Revisão (KM)": 200000, "Observações": "Bomba/Bico Injetor" }
       ],
       Motoristas: [
         { "ID": 1, "Nome Completo": "JOÃO MARCOS", "Telefone": "18 99800-1001", "CPF": "123.456.789-01", "Categoria CNH": "D", "Vencimento CNH": "2027-08-15", "Status": "Ativo", "Início Férias/Afast.": "", "Fim Férias/Afast.": "", "Observações": "" },
@@ -2857,7 +2889,21 @@
         { "ID": 8, "Chave": "Oficina", "Valor": "JVD" },
         { "ID": 9, "Chave": "Oficina", "Valor": "DAKAR" },
         { "ID": 10, "Chave": "Oficina", "Valor": "EMACAR" },
-        { "ID": 11, "Chave": "Oficina", "Valor": "JOAT" }
+        { "ID": 11, "Chave": "Oficina", "Valor": "JOAT" },
+        { "ID": 12, "Chave": "TipoTratamento", "Valor": "Hemodiálise SEG-QUA-SEX" },
+        { "ID": 13, "Chave": "TipoTratamento", "Valor": "Hemodiálise TER-QUI-SAB" },
+        { "ID": 14, "Chave": "TipoTratamento", "Valor": "AME" },
+        { "ID": 15, "Chave": "TipoTratamento", "Valor": "Quimioterapia" },
+        { "ID": 16, "Chave": "TipoTratamento", "Valor": "Radioterapia" },
+        { "ID": 17, "Chave": "TipoTratamento", "Valor": "Consulta" },
+        { "ID": 18, "Chave": "TipoTratamento", "Valor": "Fisioterapia" },
+        { "ID": 19, "Chave": "TipoTratamento", "Valor": "CTO" },
+        { "ID": 20, "Chave": "TipoTratamento", "Valor": "Ortopedia" },
+        { "ID": 21, "Chave": "TipoTratamento", "Valor": "Neurologia" },
+        { "ID": 22, "Chave": "Localidade", "Valor": "Garagem Central" },
+        { "ID": 23, "Chave": "Localidade", "Valor": "Garagem Floresta" },
+        { "ID": 24, "Chave": "Localidade", "Valor": "PAS Cidade Jardim" },
+        { "ID": 25, "Chave": "Localidade", "Valor": "UBS Pereirinha" }
       ],
       Usuarios: [
         { "usuario": "admin", "senha": "admin123", "nome": "Pedro Administrador", "permissao": "admin" },
@@ -3290,8 +3336,9 @@
           subtitleEl.innerText = "Cole textos de rotas brutas para converter em escala automaticamente";
           break;
         case "config":
-          titleEl.innerText = "Configurações da Nuvem";
-          subtitleEl.innerText = "Instruções de pareamento da planilha Google Sheets";
+          titleEl.innerText = "Configurações do Sistema";
+          subtitleEl.innerText = "Conexão com Google Sheets e gerenciamento de listas";
+          setConfigTab(configTabAtiva);
           break;
       }
       
@@ -3669,8 +3716,8 @@
       // Popula Frota
       const selVeic = document.getElementById("v-veiculo");
       const ativosFro = localDB.Frota.filter(f => f.Status !== "Inativo");
-      selVeic.innerHTML = `<option value="">Selecione...</option>` + 
-        ativosFro.map(f => `<option value="${f.ID}">${f.ID} - ${f.Modelo} (${f.Status})</option>`).join('');
+      selVeic.innerHTML = `<option value="">Selecione...</option>` +
+        ativosFro.map(f => `<option value="${f.ID}">${f.ID} - ${f.Modelo}${f.Capacidade ? ' · ' + f.Capacidade + ' lug.' : ''} (${f.Status})</option>`).join('');
         
       // Popula Destinos
       const selDest = document.getElementById("v-destino");
@@ -3838,12 +3885,30 @@
       refreshPacientesTable();
     }
     
+    function refreshPacienteSelects() {
+      const sel = document.getElementById("p-tratamento");
+      const tratamentos = localDB.Config.filter(c => c.Chave === "TipoTratamento").map(c => c.Valor);
+      const fallback = ["Hemodiálise SEG-QUA-SEX","Hemodiálise TER-QUI-SAB","AME","Quimioterapia","Radioterapia","Consulta","Fisioterapia","CTO"];
+      const lista = tratamentos.length > 0 ? tratamentos : fallback;
+      sel.innerHTML = lista.map(t => `<option value="${t}">${t}</option>`).join("") +
+        `<option value="Outro">Outro (especificar abaixo)</option>`;
+    }
+
+    function toggleOutroTratamento() {
+      const val = document.getElementById("p-tratamento").value;
+      const grp = document.getElementById("p-tratamento-outro-group");
+      grp.style.display = val === "Outro" ? "block" : "none";
+      if (val !== "Outro") document.getElementById("p-tratamento-outro").value = "";
+    }
+
     function openPacienteModal() {
       document.getElementById("modal-paciente-title").innerText = "Cadastrar Novo Paciente";
       document.getElementById("form-paciente").reset();
       document.getElementById("p-rowNum").value = "";
       document.getElementById("p-id").value = "";
-      
+      document.getElementById("p-tratamento-outro-group").style.display = "none";
+      refreshPacienteSelects();
+
       document.getElementById("modal-paciente").classList.add("active");
       lucide.createIcons();
     }
@@ -3859,7 +3924,16 @@
       document.getElementById("p-id").value = match.ID || "";
       document.getElementById("p-nome").value = match["Nome Completo"] || "";
       document.getElementById("p-status").value = match.Status || "Ativo";
-      document.getElementById("p-tratamento").value = match.Tratamento || "AME";
+      // Trata valor salvo: se não estiver na lista, cai em "Outro"
+      const tratSalvo = match.Tratamento || "";
+      const opcoesExistentes = Array.from(document.getElementById("p-tratamento").options).map(o => o.value);
+      if (opcoesExistentes.includes(tratSalvo)) {
+        document.getElementById("p-tratamento").value = tratSalvo;
+      } else {
+        document.getElementById("p-tratamento").value = "Outro";
+        document.getElementById("p-tratamento-outro").value = tratSalvo;
+        document.getElementById("p-tratamento-outro-group").style.display = "block";
+      }
       document.getElementById("p-telefone1").value = match["Telefone 1"] || "";
       document.getElementById("p-telefone2").value = match["Telefone 2"] || "";
       document.getElementById("p-endereco").value = match.Endereço || "";
@@ -3878,12 +3952,17 @@
       const rowNum = document.getElementById("p-rowNum").value;
       const pId = document.getElementById("p-id").value;
       
+      const selTrat = document.getElementById("p-tratamento").value;
+      const tratamentoFinal = selTrat === "Outro"
+        ? (document.getElementById("p-tratamento-outro").value.trim() || "Outro")
+        : selTrat;
+
       const payload = {
         _rowNum: rowNum ? parseInt(rowNum) : null,
         ID: pId ? parseInt(pId) : null,
         "Nome Completo": document.getElementById("p-nome").value.toUpperCase(),
         Status: document.getElementById("p-status").value,
-        Tratamento: document.getElementById("p-tratamento").value,
+        Tratamento: tratamentoFinal,
         "Telefone 1": document.getElementById("p-telefone1").value,
         "Telefone 2": document.getElementById("p-telefone2").value,
         Endereço: document.getElementById("p-endereco").value,
@@ -3981,6 +4060,10 @@
               <span class="profile-info-val" style="color: var(--accent-primary); font-weight: 700;">${f.Local || '-'}</span>
             </div>
             <div class="profile-info-row">
+              <span class="profile-info-label">Lugares:</span>
+              <span class="profile-info-val" style="font-weight:700; color: var(--accent-primary);">${f.Capacidade ? f.Capacidade + ' lugares' : '-'}</span>
+            </div>
+            <div class="profile-info-row">
               <span class="profile-info-label">KM Atual:</span>
               <span class="profile-info-val">${f["KM Atual"] ? parseInt(f["KM Atual"]).toLocaleString() + ' km' : '-'}</span>
             </div>
@@ -4045,6 +4128,7 @@
       document.getElementById("f-local").value = match.Local || "Garagem";
       document.getElementById("f-ultimomov").value = match["Última Movimentação"] || "";
       document.getElementById("f-oficina").value = match["Oficina Atual"] || "";
+      document.getElementById("f-capacidade").value = match.Capacidade || "";
       document.getElementById("f-kmatual").value = match["KM Atual"] || 0;
       document.getElementById("f-proxrevisao").value = match["Próx. Revisão (KM)"] || 0;
       document.getElementById("f-obs").value = match.Observações || "";
@@ -4060,9 +4144,10 @@
       
       const payload = {
         _rowNum: rowNum ? parseInt(rowNum) : null,
-        ID: prefixo, // Prefixo serve como chave ID primária
+        ID: prefixo,
         Modelo: document.getElementById("f-modelo").value.toUpperCase(),
         Placa: document.getElementById("f-placa").value.toUpperCase(),
+        Capacidade: parseInt(document.getElementById("f-capacidade").value) || 0,
         Descrição: document.getElementById("f-descricao").value,
         Status: document.getElementById("f-status").value,
         Local: document.getElementById("f-local").value,
@@ -4925,6 +5010,117 @@ ARQUIVO: FLORESTA 18-05.docx
     
     function closeModal(modalId) {
       document.getElementById("modal-" + modalId).classList.remove("active");
+    }
+
+    // ==========================================================================
+    // GERENCIAMENTO DE LISTAS DE CONFIGURAÇÃO (Destinos, Tratamentos, Localidades)
+    // ==========================================================================
+
+    let configTabAtiva = "Destino";
+
+    function setConfigTab(chave) {
+      configTabAtiva = chave;
+      const abas = ["Destino", "TipoTratamento", "Localidade", "Oficina"];
+      abas.forEach(a => {
+        const btn = document.getElementById("ctab-btn-" + a);
+        if (!btn) return;
+        if (a === chave) {
+          btn.style.background = "var(--accent-primary)";
+          btn.style.color = "#fff";
+          btn.style.borderColor = "var(--accent-primary)";
+        } else {
+          btn.style.background = "transparent";
+          btn.style.color = "var(--text-secondary)";
+          btn.style.borderColor = "var(--border-color)";
+        }
+      });
+      const labels = { Destino: "Adicionar destino (cidade)...", TipoTratamento: "Adicionar tipo de tratamento...", Localidade: "Adicionar localidade de embarque...", Oficina: "Adicionar oficina / garagem..." };
+      document.getElementById("config-novo-item").placeholder = labels[chave] || "Digite o nome...";
+      document.getElementById("config-novo-item").value = "";
+      renderConfigItems();
+    }
+
+    function renderConfigItems() {
+      const lista = document.getElementById("config-items-list");
+      const empty = document.getElementById("config-items-empty");
+      if (!lista) return;
+
+      const itens = (localDB.Config || []).filter(c => c.Chave === configTabAtiva);
+      if (itens.length === 0) {
+        lista.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+
+      lista.innerHTML = itens.map(item => `
+        <div style="display:inline-flex; align-items:center; gap:6px; background: var(--bg-tertiary); border: 1.5px solid var(--border-color); border-radius: var(--radius-full); padding: 5px 12px; font-size: 13px; font-weight: 600;">
+          <span>${item.Valor}</span>
+          ${activeUser && activeUser.permissao === "admin" ? `<button onclick="removeConfigItem(${item.ID || item._rowNum}, '${String(item.Valor).replace(/'/g, "\\'")}')" style="background:none; border:none; cursor:pointer; color: var(--danger); line-height:1; padding:0; font-size:16px; margin-left:2px;" title="Remover">×</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function addConfigItem() {
+      if (activeUser && activeUser.permissao === "consulta") {
+        alert("Sem permissão para adicionar itens.");
+        return;
+      }
+      const input = document.getElementById("config-novo-item");
+      const valor = input.value.trim().toUpperCase();
+      if (!valor) { input.focus(); return; }
+
+      // Verificar duplicata
+      const existe = (localDB.Config || []).some(c => c.Chave === configTabAtiva && c.Valor.toUpperCase() === valor);
+      if (existe) {
+        showConfigMsg("⚠️ Já existe um item com esse nome nesta lista.", "erro");
+        return;
+      }
+
+      const newItem = { Chave: configTabAtiva, Valor: valor };
+
+      serverWriteRow("Config", newItem, (ok, result) => {
+        if (ok) {
+          if (!result._rowNum) {
+            const maxId = Math.max(0, ...(localDB.Config || []).map(c => parseInt(c.ID) || 0));
+            newItem.ID = maxId + 1;
+            newItem._rowNum = (localDB.Config || []).length + 2;
+          } else {
+            newItem._rowNum = result._rowNum;
+            newItem.ID = result.newId || newItem.ID;
+          }
+          if (!localDB.Config) localDB.Config = [];
+          localDB.Config.push(newItem);
+          localStorage.setItem("ambulancia_local_db", JSON.stringify(localDB));
+          input.value = "";
+          renderConfigItems();
+          // Atualiza os selects que usam Config
+          if (document.getElementById("v-destino")) populateViagemSelects();
+          if (document.getElementById("p-tratamento")) refreshPacienteSelects();
+          showConfigMsg("✅ '" + valor + "' adicionado com sucesso.", "ok");
+        }
+      });
+    }
+
+    function removeConfigItem(idOuRowNum, valor) {
+      if (activeUser && activeUser.permissao !== "admin") {
+        alert("Apenas administradores podem remover itens da lista.");
+        return;
+      }
+      if (!confirm("Remover '" + valor + "' da lista de " + configTabAtiva + "?")) return;
+
+      serverDeleteRow("Config", idOuRowNum, ok => {
+        if (ok) {
+          localDB.Config = (localDB.Config || []).filter(c => {
+            const cId = c.ID || c._rowNum;
+            return String(cId) !== String(idOuRowNum);
+          });
+          localStorage.setItem("ambulancia_local_db", JSON.stringify(localDB));
+          renderConfigItems();
+          if (document.getElementById("v-destino")) populateViagemSelects();
+          if (document.getElementById("p-tratamento")) refreshPacienteSelects();
+        }
+      });
     }
 
     // Inicialização ao carregar página
