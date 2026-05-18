@@ -1253,7 +1253,45 @@
       line-height: 1.4;
       box-shadow: var(--shadow-lg);
     }
-    
+
+    .btn-success {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+    .btn-success:hover {
+      background-color: #047857;
+      box-shadow: 0 4px 14px 0 rgba(5, 150, 105, 0.25);
+    }
+
+    .t-field {
+      display: inline-block;
+      min-width: 80px;
+      border-bottom: 1.5px dashed #94a3b8;
+      padding: 1px 4px;
+      cursor: text;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .t-field:hover { background: #f0f9ff; border-bottom-color: #3b82f6; }
+    .t-field:focus { background: #eff6ff; border-bottom-color: #2563eb; outline: none; }
+
+    .t-block {
+      cursor: text;
+      border-radius: 3px;
+      transition: background 0.15s;
+    }
+    .t-block:hover { background: rgba(59,130,246,0.05); }
+    .t-block:focus { background: rgba(59,130,246,0.07); outline: 1px dashed #3b82f6; outline-offset: 3px; }
+
+    .ticket-edit-hint {
+      text-align: center; font-size: 11px; color: #2563eb; font-family: sans-serif;
+      background: #eff6ff; border: 1px dashed #93c5fd;
+      padding: 5px 12px; margin-bottom: 16px; border-radius: 4px;
+    }
+    @media print {
+      .ticket-edit-hint { display: none !important; }
+      .t-field, .t-block { border: none !important; background: transparent !important; outline: none !important; }
+    }
+
     .ticket-header-print {
       text-align: center;
       border-bottom: 2px dashed #000000;
@@ -2124,65 +2162,64 @@
         <div class="ticket-selector">
           <div class="form-group" style="margin-bottom: 0; flex: 1;">
             <label for="bilhete-date">Selecione a Data</label>
-            <input type="date" id="bilhete-date" class="form-input" style="width: 100%;" onchange="generateTicket()">
+            <input type="date" id="bilhete-date" class="form-input" style="width: 100%;" onchange="refreshBilheteMotoristas()">
           </div>
-          
+
           <div class="form-group" style="margin-bottom: 0; flex: 2;">
             <label for="bilhete-motorista">Selecione o Motorista</label>
-            <select id="bilhete-motorista" class="form-select" onchange="generateTicket()">
-              <option value="">Selecione um motorista da escala...</option>
+            <select id="bilhete-motorista" class="form-select">
+              <option value="">Selecione um motorista...</option>
             </select>
           </div>
-          
-          <button class="btn btn-primary" style="margin-top: 18px;" onclick="window.print()">
+
+          <button class="btn btn-primary" style="margin-top: 18px;" onclick="generateTicket()">
+            <i data-lucide="file-text" style="width: 18px; height: 18px;"></i>
+            <span>Gerar Bilhete</span>
+          </button>
+
+          <button class="btn btn-secondary" style="margin-top: 18px;" onclick="window.print()">
             <i data-lucide="printer" style="width: 18px; height: 18px;"></i>
-            <span>Imprimir Bilhete</span>
+            <span>Imprimir</span>
           </button>
         </div>
 
         <!-- Layout do Bilhete para Impressão -->
-        <div id="ticket-print-area" class="ticket-preview-box">
-          <div class="ticket-header-print">
+        <div id="ticket-print-area" class="ticket-preview-box" spellcheck="false">
+          <div class="ticket-edit-hint">✏️ Todos os campos do bilhete são editáveis — clique sobre qualquer texto para alterar diretamente.</div>
+
+          <div class="ticket-header-print t-block" contenteditable="true">
             <h2>PREFEITURA MUNICIPAL DE PENÁPOLIS</h2>
             <h3>Setor de Transporte de Pacientes e Ambulâncias</h3>
             <p>Rua Dr. Ramalho Franco, 340 - Centro · Fone: (18) 3654-2500</p>
           </div>
-          
+
           <div class="ticket-meta-grid">
-            <div>
-              <strong>MOTORISTA:</strong> <span id="t-motorista">Nenhum selecionado</span>
-            </div>
-            <div>
-              <strong>VEÍCULO (PREFIXO/PLACA):</strong> <span id="t-veiculo">-</span>
-            </div>
-            <div>
-              <strong>DATA DO ROTEIRO:</strong> <span id="t-data">-</span>
-            </div>
-            <div>
-              <strong>KM SAÍDA:</strong> _____________________
-            </div>
+            <div><strong>MOTORISTA:</strong> <span id="t-motorista" class="t-field" contenteditable="true">Nenhum selecionado</span></div>
+            <div><strong>VEÍCULO (PREFIXO/PLACA):</strong> <span id="t-veiculo" class="t-field" contenteditable="true">-</span></div>
+            <div><strong>DATA DO ROTEIRO:</strong> <span id="t-data" class="t-field" contenteditable="true">-</span></div>
+            <div><strong>KM SAÍDA:</strong> <span class="t-field" contenteditable="true" style="min-width:140px;">_____________________</span></div>
           </div>
-          
-          <div class="ticket-itinerary-title">
+
+          <div class="ticket-itinerary-title t-block" contenteditable="true">
             RELAÇÃO DE PACIENTES AGENDADOS E ROTEIRO
           </div>
-          
-          <div id="ticket-patients-list">
+
+          <div id="ticket-patients-list" class="t-block" contenteditable="true">
             <p style="text-align: center; color: #64748b; padding: 20px;">
               Selecione a data e o motorista para gerar a lista de viagem.
             </p>
           </div>
-          
+
           <div class="ticket-signatures">
-            <div class="signature-line">
+            <div class="signature-line t-block" contenteditable="true">
               Assinatura do Motorista
             </div>
-            <div class="signature-line">
+            <div class="signature-line t-block" contenteditable="true">
               Setor de Ambulâncias (Coordenador)
             </div>
           </div>
-          
-          <div class="ticket-footer-print">
+
+          <div class="ticket-footer-print t-block" contenteditable="true">
             * Este bilhete de viagem é um documento de controle interno oficial.<br>
             * Em caso de atrasos ou emergências mecânicas, entre em contato imediatamente com a central.
           </div>
@@ -2432,7 +2469,7 @@
 
             <div class="form-group">
               <label for="v-tipo">Tipo de Viagem</label>
-              <select id="v-tipo" class="form-select" required>
+              <select id="v-tipo" class="form-select" required onchange="toggleOutroTipo()">
                 <option value="Hemodiálise">Hemodiálise</option>
                 <option value="AME">AME</option>
                 <option value="Consulta">Consulta</option>
@@ -2440,10 +2477,14 @@
                 <option value="Exame">Exame</option>
                 <option value="Retorno">Retorno</option>
                 <option value="Emergência">Emergência</option>
-                <option value="Outro">Outro</option>
+                <option value="Outro">Outro (especificar)</option>
               </select>
             </div>
-            
+            <div class="form-group" id="v-tipo-outro-group" style="display:none;">
+              <label for="v-tipo-outro">Especificar tipo de viagem</label>
+              <input type="text" id="v-tipo-outro" class="form-input" placeholder="ex: Doação de sangue, Transferência...">
+            </div>
+
             <div class="form-group">
               <label for="v-motorista">Motorista Escalado</label>
               <select id="v-motorista" class="form-select" required>
@@ -2453,6 +2494,7 @@
             
             <div class="form-group">
               <label for="v-veiculo">Veículo (Prefixo)</label>
+              <input type="text" id="v-frota-busca" class="form-input" placeholder="Buscar por nº de frota ou modelo..." oninput="filtrarVeiculosSelect(this.value)" style="margin-bottom:6px;">
               <select id="v-veiculo" class="form-select" required>
                 <!-- Preenchido dinamicamente -->
               </select>
@@ -2460,9 +2502,9 @@
 
             <div class="form-group">
               <label for="v-destino">Cidade Destino</label>
-              <select id="v-destino" class="form-select" required>
-                <!-- Preenchido dinamicamente -->
-              </select>
+              <input type="text" id="v-destino" class="form-input" required
+                placeholder="Digite o destino..." list="destinos-list" autocomplete="off">
+              <datalist id="destinos-list"></datalist>
             </div>
 
             <div class="form-group">
@@ -2486,10 +2528,13 @@
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('viagem')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar Viagem</button>
-        </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('viagem')">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="_pendingBilhete=true; document.getElementById('form-viagem').requestSubmit();">
+                  <i data-lucide="ticket" style="width:16px;height:16px;margin-right:6px;"></i>Salvar e Gerar Bilhete
+                </button>
+                <button type="submit" class="btn btn-primary">Salvar Viagem</button>
+              </div>
       </form>
     </div>
   </div>
@@ -2533,12 +2578,12 @@
             
             <div class="form-group">
               <label for="p-telefone1">Telefone Principal</label>
-              <input type="text" id="p-telefone1" class="form-input" required placeholder="(18) 99800-0000">
+              <input type="text" id="p-telefone1" class="form-input" required placeholder="(18) 99800-0000" oninput="maskTelefone(this)" maxlength="15">
             </div>
             
             <div class="form-group">
               <label for="p-telefone2">Telefone Secundário</label>
-              <input type="text" id="p-telefone2" class="form-input" placeholder="(18) 99800-0000">
+              <input type="text" id="p-telefone2" class="form-input" placeholder="(18) 99800-0000" oninput="maskTelefone(this)" maxlength="15">
             </div>
 
             <div class="form-group full-width">
@@ -2689,21 +2734,23 @@
 
             <div class="form-group">
               <label for="m-telefone">Telefone / Fone Celular</label>
-              <input type="text" id="m-telefone" class="form-input" required placeholder="(18) 99800-0000">
+              <input type="text" id="m-telefone" class="form-input" required placeholder="(18) 99800-0000" oninput="maskTelefone(this)" maxlength="15">
             </div>
 
             <div class="form-group">
               <label for="m-cpf">CPF do Motorista</label>
-              <input type="text" id="m-cpf" class="form-input" required placeholder="000.000.000-00">
+              <input type="text" id="m-cpf" class="form-input" required placeholder="000.000.000-00" oninput="maskCPF(this)" maxlength="14">
             </div>
 
             <div class="form-group">
               <label for="m-cnh-cat">Categoria CNH</label>
               <select id="m-cnh-cat" class="form-select" required>
-                <option value="D">Categoria D (Padrão Coletivos)</option>
-                <option value="E">Categoria E (Articulados)</option>
-                <option value="C">Categoria C (Carga)</option>
-                <option value="B">Categoria B (Carro Leve)</option>
+                <option value="D">D — Veículos de passageiros (padrão ambulâncias)</option>
+                <option value="E">E — Articulados e combinados</option>
+                <option value="C">C — Veículos de carga</option>
+                <option value="B">B — Carro leve (até 3,5 t)</option>
+                <option value="AB">AB — B + motocicleta</option>
+                <option value="ACC">ACC — Ciclomotor</option>
               </select>
             </div>
 
@@ -2915,6 +2962,15 @@
     // Objeto de controle local do banco de dados (mescla localStorage ou dados estáticos)
     let localDB = {};
     let activeUser = null;
+    let _pendingBilhete = false;
+
+    function goToBilhete(data, motorista) {
+      switchTab('bilhete');
+      document.getElementById("bilhete-date").value = data;
+      refreshBilheteMotoristas();
+      document.getElementById("bilhete-motorista").value = motorista;
+      generateTicket();
+    }
     // URL padrão da API — qualquer usuário novo já conecta ao Google Sheets automaticamente
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbxysNuXuFbWCMzRdU6FtdbfNq1YHwSLJDarjz2dYVIOwMczUKtPB3ISW5cVCD2lkT86Bg/exec";
     let configApiUrl = "";
@@ -3687,6 +3743,54 @@
       refreshEscalaTable();
     }
     
+    // Retorna o número de frota independente do nome da coluna no Sheets
+    function frotaId(f) {
+      return f.ID || f['Prefixo'] || f['Nº Frota'] || f['NºFrota'] || f['Numero'] || '';
+    }
+
+    function maskCPF(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 9)      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+      else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+      el.value = v;
+    }
+
+    function maskTelefone(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length === 11)    v = v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+      else if (v.length === 10) v = v.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+      else if (v.length > 6)  v = v.replace(/(\d{2})(\d{4,5})(\d{0,4})/, '($1) $2-$3');
+      else if (v.length > 2)  v = v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+      else if (v.length > 0)  v = '(' + v;
+      el.value = v;
+    }
+
+    function toggleOutroTipo() {
+      const sel = document.getElementById("v-tipo");
+      const grp = document.getElementById("v-tipo-outro-group");
+      const inp = document.getElementById("v-tipo-outro");
+      const isOutro = sel.value === "Outro";
+      grp.style.display = isOutro ? "" : "none";
+      inp.required = isOutro;
+      if (!isOutro) inp.value = "";
+    }
+
+    function filtrarVeiculosSelect(query) {
+      const q = (query || "").trim().toLowerCase();
+      const selVeic = document.getElementById("v-veiculo");
+      const currentVal = selVeic.value;
+      const ativosFro = localDB.Frota.filter(f => f.Status !== "Inativo");
+      const filtrados = q ? ativosFro.filter(f =>
+        String(frotaId(f)).toLowerCase().includes(q) ||
+        String(f.Modelo || "").toLowerCase().includes(q) ||
+        String(f.Placa || "").toLowerCase().includes(q)
+      ) : ativosFro;
+      selVeic.innerHTML = `<option value="">Selecione...</option>` +
+        filtrados.map(f => { const fid = frotaId(f); return `<option value="${fid}">${fid} - ${f.Modelo}${f.Capacidade ? ' · ' + f.Capacidade + ' lug.' : ''} (${f.Status})</option>`; }).join('');
+      if (currentVal) selVeic.value = currentVal;
+    }
+
     // Abrir modal de Viagens
     function openViagemModal() {
       document.getElementById("modal-viagem-title").innerText = "Cadastrar Nova Viagem";
@@ -3695,7 +3799,10 @@
       // Limpa IDs ocultos
       document.getElementById("v-rowNum").value = "";
       document.getElementById("v-id").value = "";
-      
+      document.getElementById("v-tipo-outro-group").style.display = "none";
+      document.getElementById("v-tipo-outro").value = "";
+      document.getElementById("v-tipo-outro").required = false;
+
       // Data padrão de hoje
       document.getElementById("v-data").value = new Date().toISOString().split('T')[0];
       
@@ -3707,23 +3814,29 @@
     }
     
     function populateViagemSelects() {
-      // Popula Motoristas Ativos
+      // Popula Motoristas Ativos (deduplicado por nome, mantém maior ID)
       const selMot = document.getElementById("v-motorista");
       const ativosMot = localDB.Motoristas.filter(m => m.Status === "Ativo" || m.Status === "Férias");
-      selMot.innerHTML = `<option value="">Selecione...</option>` + 
-        ativosMot.map(m => `<option value="${m["Nome Completo"]}">${m["Nome Completo"]} (${m.Status})</option>`).join('');
-      
+      const _seenMot = new Map();
+      ativosMot.forEach(m => {
+        const key = String(m["Nome Completo"]).trim().toUpperCase();
+        if (!_seenMot.has(key) || Number(m.ID) > Number(_seenMot.get(key).ID)) _seenMot.set(key, m);
+      });
+      selMot.innerHTML = `<option value="">Selecione...</option>` +
+        [..._seenMot.values()].map(m => `<option value="${m["Nome Completo"]}">${m["Nome Completo"]} (${m.Status})</option>`).join('');
+
       // Popula Frota
       const selVeic = document.getElementById("v-veiculo");
+      const busca = document.getElementById("v-frota-busca");
+      if (busca) busca.value = "";
       const ativosFro = localDB.Frota.filter(f => f.Status !== "Inativo");
       selVeic.innerHTML = `<option value="">Selecione...</option>` +
-        ativosFro.map(f => `<option value="${f.ID}">${f.ID} - ${f.Modelo}${f.Capacidade ? ' · ' + f.Capacidade + ' lug.' : ''} (${f.Status})</option>`).join('');
-        
-      // Popula Destinos
-      const selDest = document.getElementById("v-destino");
+        ativosFro.map(f => { const fid = frotaId(f); return `<option value="${fid}">${fid} - ${f.Modelo}${f.Capacidade ? ' · ' + f.Capacidade + ' lug.' : ''} (${f.Status})</option>`; }).join('');
+
+      // Popula Datalist de Destinos
+      const dlDest = document.getElementById("destinos-list");
       const destinos = localDB.Config.filter(c => c.Chave === "Destino");
-      selDest.innerHTML = `<option value="">Selecione...</option>` + 
-        destinos.map(d => `<option value="${d.Valor}">${d.Valor}</option>`).join('');
+      if (dlDest) dlDest.innerHTML = destinos.map(d => `<option value="${d.Valor}">`).join('');
     }
     
     function editViagemRow(rowNum) {
@@ -3738,8 +3851,18 @@
       document.getElementById("v-status").value = match.Status || "Agendada";
       document.getElementById("v-data").value = match.Data || "";
       document.getElementById("v-horario").value = match.Horário || "";
-      document.getElementById("v-tipo").value = match["Tipo Viagem"] || match.Tipo || "Hemodiálise";
-      
+      const tiposFixos = ["Hemodiálise","AME","Consulta","Cirurgia","Exame","Retorno","Emergência","Outro"];
+      const tipoVal = match["Tipo Viagem"] || match.Tipo || "Hemodiálise";
+      if (tiposFixos.includes(tipoVal)) {
+        document.getElementById("v-tipo").value = tipoVal;
+        document.getElementById("v-tipo-outro-group").style.display = "none";
+        document.getElementById("v-tipo-outro").value = "";
+      } else {
+        document.getElementById("v-tipo").value = "Outro";
+        document.getElementById("v-tipo-outro-group").style.display = "";
+        document.getElementById("v-tipo-outro").value = tipoVal;
+      }
+
       // Povoa selects
       populateViagemSelects();
       
@@ -3773,28 +3896,34 @@
         Motorista: document.getElementById("v-motorista").value,
         Veículo: document.getElementById("v-veiculo").value,
         Destino: document.getElementById("v-destino").value,
-        "Tipo Viagem": document.getElementById("v-tipo").value,
+        "Tipo Viagem": (document.getElementById("v-tipo").value === "Outro"
+          ? (document.getElementById("v-tipo-outro").value.trim() || "Outro")
+          : document.getElementById("v-tipo").value),
         Pacientes: parseInt(document.getElementById("v-pacientes").value) || 0,
         "Horas Prev.": document.getElementById("v-horasprev").value,
         "KM Saída": parseInt(document.getElementById("v-kmsaida").value) || null,
         Observações: document.getElementById("v-obs").value
       };
       
+      const savedData = payload.Data;
+      const savedMot  = payload.Motorista;
       serverWriteRow("Escala", payload, (success, result) => {
         if (success) {
+          const doBilhete = _pendingBilhete;
+          _pendingBilhete = false;
           closeModal("viagem");
-          // Se for offline, o reload resolve. Se for Sheets, nós puxamos tudo de novo para bater
           if (configApiUrl) {
             loadDataFromServer();
+            if (doBilhete) setTimeout(() => goToBilhete(savedData, savedMot), 2500);
           } else {
-            // Recarrega na memória demo local
             refreshEscalaTable();
             refreshDashboardView();
+            if (doBilhete) goToBilhete(savedData, savedMot);
           }
         }
       });
     }
-    
+
     function deleteViagemRow(id) {
       if (activeUser.permissao !== "admin") {
         alert("Erro: Apenas administradores do setor podem deletar viagens.");
@@ -3847,6 +3976,16 @@
         filtered = filtered.filter(p => p.Status === statusVal);
       }
       
+      // Deduplicar por nome (mantém registro com maior ID)
+      const _seenPac = new Map();
+      filtered.forEach(p => {
+        const key = String(p["Nome Completo"]).trim().toUpperCase();
+        if (!_seenPac.has(key) || Number(p.ID) > Number(_seenPac.get(key).ID)) {
+          _seenPac.set(key, p);
+        }
+      });
+      filtered = [..._seenPac.values()];
+
       // Ordenação alfabética
       filtered.sort((a,b) => String(a["Nome Completo"]).localeCompare(String(b["Nome Completo"])));
       
@@ -4018,20 +4157,20 @@
       let filtered = localDB.Frota;
       
       if (searchVal) {
-        filtered = filtered.filter(f => 
-          String(f.ID).toLowerCase().includes(searchVal) ||
+        filtered = filtered.filter(f =>
+          String(frotaId(f)).toLowerCase().includes(searchVal) ||
           String(f.Placa).toLowerCase().includes(searchVal) ||
           String(f.Modelo).toLowerCase().includes(searchVal) ||
           String(f.Descrição).toLowerCase().includes(searchVal)
         );
       }
-      
+
       if (statusVal) {
         filtered = filtered.filter(f => f.Status === statusVal);
       }
-      
+
       // Ordena por Prefixo
-      filtered.sort((a,b) => String(a.ID).localeCompare(String(b.ID)));
+      filtered.sort((a,b) => String(frotaId(a)).localeCompare(String(frotaId(b))));
       
       if (filtered.length === 0) {
         container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 30px;">Nenhum veículo localizado.</div>`;
@@ -4045,7 +4184,7 @@
               <i data-lucide="${f.Modelo.includes('AMB') ? 'shield-alert' : 'truck'}" style="width: 24px; height: 24px;"></i>
             </div>
             <div class="profile-card-title">
-              <h3>Prefixo ${f.ID}</h3>
+              <h3>Prefixo ${frotaId(f)}</h3>
               <p>${f.Placa} · ${f.Modelo}</p>
             </div>
             <span class="badge ${getStatusClass(f.Status)}">${f.Status}</span>
@@ -4083,7 +4222,7 @@
           </div>
           <div class="profile-card-footer">
             <button class="action-btn" onclick="editFrotaRow(${f._rowNum || idx + 2})" title="Editar Veículo"><i data-lucide="edit-3" style="width: 14px; height: 14px;"></i></button>
-            <button class="action-btn delete" onclick="deleteFrotaRow('${f.ID}')" title="Inativar"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
+            <button class="action-btn delete" onclick="deleteFrotaRow('${frotaId(f)}')" title="Inativar"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
           </div>
         </div>
       `).join('');
@@ -4115,8 +4254,8 @@
       document.getElementById("modal-frota-title").innerText = "Editar Cadastro do Veículo";
       
       document.getElementById("f-rowNum").value = match._rowNum || "";
-      document.getElementById("f-id").value = match.ID || "";
-      document.getElementById("f-id-prefixo").value = match.ID || "";
+      document.getElementById("f-id").value = frotaId(match);
+      document.getElementById("f-id-prefixo").value = frotaId(match);
       
       // Impede alterar prefixo físico direto nas chaves da planilha para evitar corromper relacionamentos
       document.getElementById("f-id-prefixo").setAttribute("readonly", true);
@@ -4145,6 +4284,7 @@
       const payload = {
         _rowNum: rowNum ? parseInt(rowNum) : null,
         ID: prefixo,
+        Prefixo: prefixo,
         Modelo: document.getElementById("f-modelo").value.toUpperCase(),
         Placa: document.getElementById("f-placa").value.toUpperCase(),
         Capacidade: parseInt(document.getElementById("f-capacidade").value) || 0,
@@ -4587,98 +4727,83 @@
     // ==========================================================================
     
     function initTicketSelectors() {
-      // 1. Data do roteiro padrão para amanhã ou hoje
       const hoje = new Date().toISOString().split('T')[0];
-      document.getElementById("bilhete-date").value = hoje;
-      
-      // 2. Popular dropdown de motoristas com nomes únicos presentes na Escala
-      const select = document.getElementById("bilhete-motorista");
-      
-      // Pega todos os motoristas únicos na base de dados
-      const motoristas = [...new Set(localDB.Escala.map(v => v.Motorista))].filter(Boolean);
-      motoristas.sort();
-      
-      select.innerHTML = `<option value="">Selecione um motorista...</option>` + 
-        motoristas.map(m => `<option value="${m}">${m}</option>`).join('');
-      
-      generateTicket();
+      if (!document.getElementById("bilhete-date").value)
+        document.getElementById("bilhete-date").value = hoje;
+      refreshBilheteMotoristas();
+    }
+
+    function refreshBilheteMotoristas() {
+      const dateVal = document.getElementById("bilhete-date").value;
+      const select  = document.getElementById("bilhete-motorista");
+      const prev    = select.value;
+      const fonte = dateVal
+        ? localDB.Escala.filter(v => v.Data === dateVal)
+        : localDB.Escala;
+      const motoristas = [...new Set(fonte.map(v => v.Motorista))].filter(Boolean).sort();
+      select.innerHTML = `<option value="">Selecione um motorista...</option>` +
+        motoristas.map(m => `<option value="${m}"${m===prev?' selected':''}>${m}</option>`).join('');
     }
     
     function generateTicket() {
       const dateVal = document.getElementById("bilhete-date").value;
-      const motVal = document.getElementById("bilhete-motorista").value;
-      
+      const motVal  = document.getElementById("bilhete-motorista").value;
+
       const tMotorista = document.getElementById("t-motorista");
-      const tVeiculo = document.getElementById("t-veiculo");
-      const tData = document.getElementById("t-data");
+      const tVeiculo   = document.getElementById("t-veiculo");
+      const tData      = document.getElementById("t-data");
       const pListContainer = document.getElementById("ticket-patients-list");
-      
+
       if (!dateVal || !motVal) {
         tMotorista.innerText = "Nenhum selecionado";
-        tVeiculo.innerText = "-";
-        tData.innerText = "-";
-        pListContainer.innerHTML = `<p style="text-align: center; color: #64748b; padding: 20px;">Selecione a data e o motorista para gerar a lista de viagem.</p>`;
+        tVeiculo.innerText   = "-";
+        tData.innerText      = "-";
+        pListContainer.innerHTML = `<p style="text-align:center;color:#64748b;padding:20px;">Selecione a data e o motorista para gerar a lista de viagem.</p>`;
         return;
       }
-      
-      // Filtra as viagens deste motorista neste dia
+
       const roteiros = localDB.Escala.filter(v => v.Data === dateVal && v.Motorista === motVal);
-      
+
       tMotorista.innerText = motVal;
-      tData.innerText = dateVal.split('-').reverse().join('/');
-      
+      tData.innerText      = dateVal.split('-').reverse().join('/');
+
       if (roteiros.length === 0) {
         tVeiculo.innerText = "-";
-        pListContainer.innerHTML = `<p style="text-align: center; color: var(--danger); padding: 20px; font-weight: 700;">Nenhuma viagem agendada para ${motVal} nesta data!</p>`;
+        pListContainer.innerHTML = `<p style="text-align:center;color:var(--danger);padding:20px;font-weight:700;">Nenhuma viagem agendada para ${motVal} nesta data.</p>`;
         return;
       }
-      
-      // Descobre veículo (pega o primeiro cadastrado)
-      tVeiculo.innerText = roteiros[0].Veículo;
-      
-      // Monta visual dos pacientes
+
+      const veicId = roteiros[0].Veículo || '-';
+      const frotaRec = localDB.Frota.find(f => String(frotaId(f)) === String(veicId));
+      tVeiculo.innerText = frotaRec ? `${veicId} / ${frotaRec.Placa}` : veicId;
+
       pListContainer.innerHTML = roteiros.map((r, idx) => {
-        // Encontra os pacientes recorrentes deste tratamento se houver
-        const tipoDestino = r.Destino;
-        const tipoTrat = r["Tipo Viagem"] || r.Tipo || "";
-        
-        // Vamos tentar listar os pacientes que fazem esse tipo de tratamento naquela cidade
-        // para ajudar o motorista a saber quem levar.
-        const pacientesRoteiro = localDB.Pacientes.filter(p => 
-          p.Status === "Ativo" && 
-          p.Tratamento.toLowerCase().includes(tipoTrat.toLowerCase())
-        );
-        
-        let pacienteLinesHtml = "";
-        if (pacientesRoteiro.length > 0) {
-          pacienteLinesHtml = pacientesRoteiro.map(p => `
-            <div style="margin-left: 20px; border-left: 2px solid #000000; padding-left: 10px; margin-top: 8px;">
-              ▸ <strong>PACIENTE:</strong> ${p["Nome Completo"]}<br>
-              &nbsp;&nbsp;<strong>FONE:</strong> ${p["Telefone 1"]} / ${p["Telefone 2"] || 'Não cadastrado'}<br>
-              &nbsp;&nbsp;<strong>EMBARQUE:</strong> ${p.Endereço} - Bairro: ${p.Bairro} (${p.Cidade})<br>
-              &nbsp;&nbsp;<strong>NECESSIDADE:</strong> ${p["Necessidade Especial"] || 'Nenhuma (Normal)'} [Vaga: ${p.Vaga}]<br>
-              &nbsp;&nbsp;<strong>OBS:</strong> ${p.Observações || 'Sem notas'}
-            </div>
-          `).join('');
-        } else {
-          pacienteLinesHtml = `<div style="margin-left: 20px; color: #475569; font-style: italic; margin-top: 8px;">* Lista de pacientes individual não detalhada para este tratamento. Levar quantia de kits: ${r.Pacientes || 0} passageiros.</div>`;
-        }
-        
+        const nPac   = Math.max(parseInt(r.Pacientes) || 0, 1);
+        const tipo   = r["Tipo Viagem"] || r.Tipo || "";
+        const retorno = r["Horas Prev."] ? ` | <strong>RETORNO:</strong> ${r["Horas Prev."]}` : "";
+
+        const linhasPac = Array.from({length: nPac}, (_, i) => `
+          <div style="display:flex;align-items:flex-end;gap:6px;margin:5px 0 5px 16px;font-size:12px;">
+            <span style="font-weight:700;min-width:20px;">${i+1}.</span>
+            <span style="flex:2;border-bottom:1px solid #000;min-height:16px;display:inline-block;"></span>
+            <span style="white-space:nowrap;">Embarque:</span>
+            <span style="flex:2;border-bottom:1px solid #000;min-height:16px;display:inline-block;"></span>
+            <span style="white-space:nowrap;">Fone:</span>
+            <span style="flex:1;border-bottom:1px solid #000;min-height:16px;display:inline-block;"></span>
+          </div>`).join('');
+
         return `
-          <div class="ticket-patient-item">
-            <div style="display: flex; justify-content: space-between; font-weight: 800; border-bottom: 1px solid #000000; padding-bottom: 4px;">
-              <span>ROTA ${idx + 1}: ${r.Horário} hrs - ${r.Destino} (${tipoTrat})</span>
-              <span>VEÍCULO: Prefixo ${r.Veículo}</span>
+          <div class="ticket-patient-item" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:12.5px;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px;">
+              <span>ROTA ${idx+1} — ${r.Horário}h &nbsp;→&nbsp; ${r.Destino}${tipo ? '  (' + tipo + ')' : ''}</span>
+              <span>Veículo: ${r.Veículo || '-'}</span>
             </div>
-            <div style="margin-top: 6px;">
-              <strong>SAÍDA PREVISTA:</strong> ${r.Horário} | <strong>RETORNO PREVISTO:</strong> ${r["Horas Prev."] || '-'}
+            <div style="font-size:11.5px;margin-bottom:4px;">
+              <strong>SAÍDA:</strong> ${r.Horário}${retorno}
+              ${r.Observações ? ` &nbsp;|&nbsp; <em>${r.Observações}</em>` : ''}
             </div>
-            ${r.Observações ? `<div style="margin-top: 4px;"><strong>NOTA ROTA:</strong> ${r.Observações}</div>` : ''}
-            
-            <!-- Lista de Pacientes no Roteiro -->
-            ${pacienteLinesHtml}
-          </div>
-        `;
+            ${linhasPac}
+          </div>`;
       }).join('');
     }
 
